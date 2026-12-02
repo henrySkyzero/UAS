@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block header %}<h3 class="fw-bold mb-0">Dashboard Klinik Gigi</h3>{% endblock %}
+
+{% block content %}
+{% if db_error %}
+<div class="alert alert-danger shadow-sm">
+  <h6 class="fw-bold mb-1">Gagal Terhubung ke Database phpMyAdmin ({{ db_info.name }})</h6>
+  <p class="small mb-2">Pastikan service MySQL/MariaDB sudah aktif, file <code>uas.revisi.sql</code> sudah di-import ke database <code>{{ db_info.name }}</code> di phpMyAdmin, dan isi file <code>.env</code> sudah benar.</p>
+  <code class="small d-block">{{ db_error }}</code>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="text-muted small">Pasien</div>
+      <div class="fs-3 fw-bold text-primary">{{ stats.pasien }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="text-muted small">Dokter Gigi</div>
+      <div class="fs-3 fw-bold text-info">{{ stats.dokter }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="text-muted small">Layanan</div>
+      <div class="fs-3 fw-bold text-secondary">{{ stats.layanan }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="text-muted small">Janji Temu</div>
+      <div class="fs-3 fw-bold text-success">{{ stats.janji }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="text-muted small">Rekam Medis</div>
+      <div class="fs-3 fw-bold text-warning">{{ stats.rekam }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="text-muted small">Pembayaran</div>
+      <div class="fs-3 fw-bold text-danger">{{ stats.pembayaran }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+    <span>Janji Temu Terbaru</span>
+    <a href="{{ url_for('main.list_janji_temu') }}" class="btn btn-sm btn-primary">Kelola Janji Temu</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Tanggal</th>
+          <th>Jam</th>
+          <th>Pasien</th>
+          <th>Dokter</th>
+          <th>Layanan</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in janji_terbaru %}
+        <tr>
+          <td>{{ j.tanggal_janji }}</td>
+          <td>{{ j.jam_janji.strftime('%H:%M') }}</td>
+          <td>{{ j.pasien.nama_lengkap }}</td>
+          <td>{{ j.dokter.nama_lengkap }}</td>
+          <td>{{ j.layanan.nama_layanan }}</td>
+          <td><span class="badge text-bg-{% if j.status == 'selesai' %}success{% elif j.status == 'batal' %}danger{% else %}primary{% endif %}">{{ j.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">Belum ada data janji temu atau database belum terhubung.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

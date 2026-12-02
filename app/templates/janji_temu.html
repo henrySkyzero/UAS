@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block header %}<h3 class="fw-bold mb-0">Janji Temu</h3>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Buat Janji Temu</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.tambah_janji_temu') }}">
+          <div class="mb-2">
+            <label class="form-label small">Pasien *</label>
+            <select name="id_pasien" class="form-select form-select-sm" required>
+              {% for p in pasien_list %}
+                <option value="{{ p.id_pasien }}">{{ p.nama_lengkap }} ({{ p.nik }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Dokter Gigi *</label>
+            <select name="id_dokter" class="form-select form-select-sm" required>
+              {% for d in dokter_list %}
+                <option value="{{ d.id_dokter }}">{{ d.nama_lengkap }} - {{ d.spesialisasi }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Layanan Medis *</label>
+            <select name="id_layanan" class="form-select form-select-sm" required>
+              {% for l in layanan_list %}
+                <option value="{{ l.id_layanan }}">{{ l.nama_layanan }} (Rp {{ "{:,.0f}".format(l.biaya) }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Jadwal Praktik *</label>
+            <select name="id_jadwal" class="form-select form-select-sm" required>
+              {% for j in jadwal_list %}
+                <option value="{{ j.id_jadwal }}">{{ j.dokter.nama_lengkap }} | {{ j.hari }} {{ j.jam_mulai.strftime('%H:%M') }}-{{ j.jam_selesai.strftime('%H:%M') }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small">Tanggal Janji *</label>
+              <input type="date" name="tanggal_janji" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Jam Janji *</label>
+              <input type="time" name="jam_janji" class="form-control form-control-sm" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Keluhan</label>
+            <textarea name="keluhan" rows="2" class="form-control form-control-sm"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Simpan Janji Temu</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Daftar Janji Temu ({{ daftar_janji|length }})</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle small">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Tanggal & Jam</th>
+              <th>Pasien & Keluhan</th>
+              <th>Dokter & Layanan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for j in daftar_janji %}
+            <tr>
+              <td>#{{ j.id_janji }}</td>
+              <td>{{ j.tanggal_janji }}<br><span class="text-muted">{{ j.jam_janji.strftime('%H:%M') }}</span></td>
+              <td>
+                <div class="fw-semibold">{{ j.pasien.nama_lengkap }}</div>
+                <div class="text-muted">{{ j.keluhan or '-' }}</div>
+              </td>
+              <td>
+                <div>{{ j.dokter.nama_lengkap }}</div>
+                <div class="text-muted">{{ j.layanan.nama_layanan }}</div>
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('main.update_status_janji', id_janji=j.id_janji) }}" class="d-flex gap-1">
+                  <select name="status" class="form-select form-select-sm">
+                    <option value="terjadwal" {% if j.status == 'terjadwal' %}selected{% endif %}>terjadwal</option>
+                    <option value="selesai" {% if j.status == 'selesai' %}selected{% endif %}>selesai</option>
+                    <option value="batal" {% if j.status == 'batal' %}selected{% endif %}>batal</option>
+                  </select>
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Ubah</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">Belum ada janji temu.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

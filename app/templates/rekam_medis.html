@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block header %}<h3 class="fw-bold mb-0">Rekam Medis & Resep Obat</h3>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Input Rekam Medis</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.tambah_rekam_medis') }}">
+          <div class="mb-2">
+            <label class="form-label small">Janji Temu *</label>
+            <select name="id_janji" class="form-select form-select-sm" required>
+              {% for j in janji_list %}
+                <option value="{{ j.id_janji }}">#{{ j.id_janji }} - {{ j.pasien.nama_lengkap }} ({{ j.tanggal_janji }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Perawat Pendamping *</label>
+            <select name="id_perawat" class="form-select form-select-sm" required>
+              {% for pr in perawat_list %}
+                <option value="{{ pr.id_perawat }}">{{ pr.nama_lengkap }} ({{ pr.shift }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Tanggal Pemeriksaan *</label>
+            <input type="date" name="tanggal_pemeriksaan" class="form-control form-control-sm" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Diagnosis *</label>
+            <textarea name="diagnosis" rows="2" class="form-control form-control-sm" required></textarea>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Tindakan *</label>
+            <textarea name="tindakan" rows="2" class="form-control form-control-sm" required></textarea>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Kondisi Gigi (Odontogram)</label>
+            <input type="text" name="kondisi_gigi" class="form-control form-control-sm">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Catatan Dokter</label>
+            <textarea name="catatan_dokter" rows="2" class="form-control form-control-sm"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Simpan Rekam Medis</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-4">
+      <div class="card-header bg-white fw-semibold">Tambah Resep Obat</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.tambah_resep_obat') }}">
+          <div class="mb-2">
+            <label class="form-label small">Rekam Medis *</label>
+            <select name="id_rekam" class="form-select form-select-sm" required>
+              {% for r in daftar_rekam %}
+                <option value="{{ r.id_rekam }}">#{{ r.id_rekam }} - {{ r.pasien.nama_lengkap }} ({{ r.tanggal_pemeriksaan }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Nama Obat *</label>
+            <input type="text" name="nama_obat" class="form-control form-control-sm" placeholder="Contoh: Amoxicillin" required>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small">Dosis *</label>
+              <input type="text" name="dosis" class="form-control form-control-sm" placeholder="500mg" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Frekuensi *</label>
+              <input type="text" name="frekuensi" class="form-control form-control-sm" placeholder="3x sehari" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small">Jumlah *</label>
+              <input type="number" name="jumlah" value="10" min="1" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Satuan *</label>
+              <input type="text" name="satuan" value="tablet" class="form-control form-control-sm" required>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Aturan Pakai</label>
+            <input type="text" name="aturan_pakai" class="form-control form-control-sm" placeholder="Diminum setelah makan">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Catatan</label>
+            <input type="text" name="catatan" class="form-control form-control-sm">
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100">Simpan Resep</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Riwayat Rekam Medis ({{ daftar_rekam|length }})</div>
+      <div class="card-body">
+        {% for r in daftar_rekam %}
+        <div class="border rounded p-3 mb-3 bg-light">
+          <div class="d-flex justify-content-between mb-1">
+            <strong>#{{ r.id_rekam }} — {{ r.pasien.nama_lengkap }}</strong>
+            <span class="text-muted small">{{ r.tanggal_pemeriksaan }}</span>
+          </div>
+          <div class="small text-muted mb-2">
+            Dokter: {{ r.dokter.nama_lengkap }} | Perawat: {{ r.perawat.nama_lengkap }} | Janji #{{ r.id_janji }}
+          </div>
+          <div class="small"><strong>Diagnosis:</strong> {{ r.diagnosis }}</div>
+          <div class="small"><strong>Tindakan:</strong> {{ r.tindakan }}</div>
+          <div class="small"><strong>Kondisi Gigi:</strong> {{ r.kondisi_gigi or '-' }}</div>
+          <div class="small mb-2"><strong>Catatan:</strong> {{ r.catatan_dokter or '-' }}</div>
+          {% if r.resep_list %}
+          <div class="bg-white border rounded p-2 small">
+            <strong>Resep Obat:</strong>
+            <ul class="mb-0 ps-3">
+              {% for ob in r.resep_list %}
+              <li>{{ ob.nama_obat }} ({{ ob.dosis }}) — {{ ob.frekuensi }}, {{ ob.jumlah }} {{ ob.satuan }} ({{ ob.aturan_pakai or '-' }})</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="text-center text-muted mb-0">Belum ada data rekam medis.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

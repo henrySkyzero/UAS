@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block header %}<h3 class="fw-bold mb-0">Data Master (Dokter, Perawat, Layanan & Jadwal)</h3>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Dokter Gigi ({{ dokter_list|length }})</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+          <thead class="table-light"><tr><th>Nama</th><th>Spesialisasi</th><th>STR</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for d in dokter_list %}
+            <tr><td>{{ d.nama_lengkap }}</td><td>{{ d.spesialisasi }}</td><td>{{ d.str_number }}</td><td>{{ d.status_aktif }}</td></tr>
+            {% else %}<tr><td colspan="4" class="text-center text-muted">Kosong</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Perawat ({{ perawat_list|length }})</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+          <thead class="table-light"><tr><th>Nama</th><th>SIP</th><th>Shift</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for pr in perawat_list %}
+            <tr><td>{{ pr.nama_lengkap }}</td><td>{{ pr.sip_number }}</td><td>{{ pr.shift }}</td><td>{{ pr.status_aktif }}</td></tr>
+            {% else %}<tr><td colspan="4" class="text-center text-muted">Kosong</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Layanan Medis ({{ layanan_list|length }})</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+          <thead class="table-light"><tr><th>Layanan</th><th>Kategori</th><th>Biaya</th><th>Durasi</th></tr></thead>
+          <tbody>
+            {% for l in layanan_list %}
+            <tr><td>{{ l.nama_layanan }}</td><td>{{ l.kategori }}</td><td>Rp {{ "{:,.0f}".format(l.biaya) }}</td><td>{{ l.estimasi_waktu_menit }} mnt</td></tr>
+            {% else %}<tr><td colspan="4" class="text-center text-muted">Kosong</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Jadwal Praktik ({{ jadwal_list|length }})</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+          <thead class="table-light"><tr><th>Dokter</th><th>Hari</th><th>Jam</th><th>Kuota</th></tr></thead>
+          <tbody>
+            {% for j in jadwal_list %}
+            <tr><td>{{ j.dokter.nama_lengkap }}</td><td>{{ j.hari }}</td><td>{{ j.jam_mulai.strftime('%H:%M') }}-{{ j.jam_selesai.strftime('%H:%M') }}</td><td>{{ j.kuota_pasien }}</td></tr>
+            {% else %}<tr><td colspan="4" class="text-center text-muted">Kosong</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

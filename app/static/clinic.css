@@ -1,0 +1,229 @@
+:root {
+  --clinic-ink: #173c3b;
+  --clinic-muted: #718582;
+  --clinic-teal: #167c74;
+  --clinic-teal-dark: #105e59;
+  --clinic-mint: #e7f4ef;
+  --clinic-line: #e2ebe7;
+  --clinic-paper: #ffffff;
+  --clinic-canvas: #f2f7f4;
+  --clinic-coral: #e78d70;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--clinic-ink);
+  background-color: var(--clinic-canvas);
+  background-image: radial-gradient(#c9ddd5 0.7px, transparent 0.7px);
+  background-size: 19px 19px;
+}
+
+.sidebar {
+  min-height: 100vh;
+  color: #f4fbf8;
+  background: linear-gradient(160deg, #173c3b 0%, #205b55 100%);
+  box-shadow: 8px 0 28px rgba(23, 60, 59, 0.08);
+}
+
+.sidebar h5 {
+  padding: 0.4rem 0.35rem 1rem;
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.sidebar .nav {
+  gap: 0.2rem;
+}
+
+.sidebar .nav-link {
+  padding: 0.7rem 0.8rem;
+  color: #c5ddd5;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+  color: #ffffff;
+  background: rgba(224, 248, 238, 0.14);
+  border-color: rgba(224, 248, 238, 0.12);
+}
+
+.sidebar .nav-link:hover {
+  transform: translateX(2px);
+}
+
+.sidebar hr {
+  opacity: 0.28;
+}
+
+main {
+  min-height: 100vh;
+  background: rgba(242, 247, 244, 0.72);
+}
+
+main > .d-flex {
+  min-height: 3.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--clinic-line);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--clinic-ink);
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid rgba(208, 225, 217, 0.85) !important;
+  border-radius: 0.7rem;
+  box-shadow: 0 8px 24px rgba(23, 60, 59, 0.055) !important;
+  animation: rise-in 380ms ease both;
+}
+
+.card-header {
+  padding: 0.9rem 1rem;
+  color: var(--clinic-ink);
+  background: var(--clinic-paper) !important;
+  border-bottom: 1px solid var(--clinic-line);
+}
+
+.card-body {
+  background-color: var(--clinic-paper);
+}
+
+.row.g-3.mb-4 > [class*="col-"]:nth-child(2n) .card {
+  animation-delay: 45ms;
+}
+
+.row.g-3.mb-4 > [class*="col-"]:nth-child(3n) .card {
+  animation-delay: 90ms;
+}
+
+.row.g-3.mb-4 .card-body {
+  position: relative;
+  min-height: 108px;
+  padding: 1.05rem 1.1rem;
+}
+
+.row.g-3.mb-4 .card-body::after {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  content: "";
+  background: var(--clinic-coral);
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+.text-muted {
+  color: var(--clinic-muted) !important;
+}
+
+.text-primary,
+.text-info,
+.text-success,
+.text-warning,
+.text-danger,
+.text-secondary {
+  color: var(--clinic-teal) !important;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--clinic-teal);
+  --bs-btn-border-color: var(--clinic-teal);
+  --bs-btn-hover-bg: var(--clinic-teal-dark);
+  --bs-btn-hover-border-color: var(--clinic-teal-dark);
+  --bs-btn-active-bg: var(--clinic-teal-dark);
+  --bs-btn-active-border-color: var(--clinic-teal-dark);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--clinic-teal);
+  --bs-btn-border-color: #85b9aa;
+  --bs-btn-hover-bg: var(--clinic-teal);
+  --bs-btn-hover-border-color: var(--clinic-teal);
+}
+
+.form-control,
+.form-select {
+  border-color: #d6e3dd;
+  border-radius: 0.45rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #69aa98;
+  box-shadow: 0 0 0 0.2rem rgba(22, 124, 116, 0.13);
+}
+
+.table {
+  --bs-table-color: var(--clinic-ink);
+  --bs-table-hover-bg: #f2f8f5;
+  --bs-table-border-color: #e8efeb;
+}
+
+.table thead th {
+  color: #617873;
+  background: #f3f8f5;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge {
+  font-weight: 600;
+}
+
+.alert {
+  border: 0;
+  border-left: 4px solid var(--clinic-coral);
+  border-radius: 0.45rem;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sidebar {
+    min-height: auto;
+    padding: 1rem !important;
+  }
+
+  .sidebar h5 {
+    padding-bottom: 0.55rem;
+  }
+
+  .sidebar .nav-link {
+    padding: 0.55rem 0.7rem;
+  }
+
+  main {
+    min-height: auto;
+    padding-top: 1.25rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block header %}<h3 class="fw-bold mb-0">Data Pasien</h3>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Tambah Pasien Baru</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.tambah_pasien') }}">
+          <div class="mb-2">
+            <label class="form-label small">Nama Lengkap *</label>
+            <input type="text" name="nama_lengkap" class="form-control form-control-sm" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">NIK (16 digit) *</label>
+            <input type="text" name="nik" maxlength="16" class="form-control form-control-sm" required>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small">Jenis Kelamin *</label>
+              <select name="jenis_kelamin" class="form-select form-select-sm" required>
+                <option value="L">Laki-laki</option>
+                <option value="P">Perempuan</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Tanggal Lahir *</label>
+              <input type="date" name="tanggal_lahir" class="form-control form-control-sm" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-8">
+              <label class="form-label small">No. Telepon *</label>
+              <input type="text" name="no_telepon" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label small">Gol. Darah</label>
+              <select name="golongan_darah" class="form-select form-select-sm">
+                <option value="">-</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="AB">AB</option>
+                <option value="O">O</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Email</label>
+            <input type="email" name="email" class="form-control form-control-sm">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Alamat *</label>
+            <textarea name="alamat" rows="2" class="form-control form-control-sm" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Riwayat Alergi</label>
+            <input type="text" name="riwayat_alergi" class="form-control form-control-sm" placeholder="Contoh: Penisilin">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Simpan Pasien</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-semibold">Daftar Pasien ({{ daftar_pasien|length }})</span>
+        <form method="get" action="{{ url_for('main.list_pasien') }}" class="d-flex gap-2">
+          <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Cari nama / NIK...">
+          <button class="btn btn-sm btn-outline-primary" type="submit">Cari</button>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle small">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Nama & NIK</th>
+              <th>JK / Tgl Lahir</th>
+              <th>Kontak</th>
+              <th>Alergi</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in daftar_pasien %}
+            <tr>
+              <td>#{{ p.id_pasien }}</td>
+              <td>
+                <div class="fw-semibold">{{ p.nama_lengkap }}</div>
+                <div class="text-muted">{{ p.nik }}</div>
+              </td>
+              <td>{{ p.jenis_kelamin }} / {{ p.tanggal_lahir }}</td>
+              <td>
+                <div>{{ p.no_telepon }}</div>
+                <div class="text-muted">{{ p.email or '-' }}</div>
+              </td>
+              <td>{{ p.riwayat_alergi or '-' }}</td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#editPasien{{ p.id_pasien }}">Edit</button>
+                  <form method="post" action="{{ url_for('main.hapus_pasien', id_pasien=p.id_pasien) }}" onsubmit="return confirm('Hapus pasien ini?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+
+            <div class="modal fade" id="editPasien{{ p.id_pasien }}" tabindex="-1">
+              <div class="modal-dialog">
+                <form class="modal-content" method="post" action="{{ url_for('main.edit_pasien', id_pasien=p.id_pasien) }}">
+                  <div class="modal-header">
+                    <h6 class="modal-title">Edit Pasien #{{ p.id_pasien }}</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="mb-2">
+                      <label class="form-label small">Nama Lengkap</label>
+                      <input type="text" name="nama_lengkap" value="{{ p.nama_lengkap }}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">NIK</label>
+                      <input type="text" name="nik" maxlength="16" value="{{ p.nik }}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="row g-2 mb-2">
+                      <div class="col-6">
+                        <label class="form-label small">Jenis Kelamin</label>
+                        <select name="jenis_kelamin" class="form-select form-select-sm" required>
+                          <option value="L" {% if p.jenis_kelamin == 'L' %}selected{% endif %}>Laki-laki</option>
+                          <option value="P" {% if p.jenis_kelamin == 'P' %}selected{% endif %}>Perempuan</option>
+                        </select>
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small">Tanggal Lahir</label>
+                        <input type="date" name="tanggal_lahir" value="{{ p.tanggal_lahir }}" class="form-control form-control-sm" required>
+                      </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                      <div class="col-8">
+                        <label class="form-label small">No. Telepon</label>
+                        <input type="text" name="no_telepon" value="{{ p.no_telepon }}" class="form-control form-control-sm" required>
+                      </div>
+                      <div class="col-4">
+                        <label class="form-label small">Gol. Darah</label>
+                        <input type="text" name="golongan_darah" maxlength="3" value="{{ p.golongan_darah or '' }}" class="form-control form-control-sm">
+                      </div>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">Email</label>
+                      <input type="email" name="email" value="{{ p.email or '' }}" class="form-control form-control-sm">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">Alamat</label>
+                      <textarea name="alamat" rows="2" class="form-control form-control-sm" required>{{ p.alamat }}</textarea>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">Riwayat Alergi</label>
+                      <input type="text" name="riwayat_alergi" value="{{ p.riwayat_alergi or '' }}" class="form-control form-control-sm">
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">Belum ada data pasien.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
