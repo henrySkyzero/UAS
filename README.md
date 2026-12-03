@@ -1,4 +1,4 @@
-# 🦷 Sistem Manajemen Klinik Gigi (Python Flask + phpMyAdmin)
+# Sistem Manajemen Klinik Gigi (prototype
 
 Aplikasi web manajemen klinik gigi berbasis **Python (Flask)** yang langsung terhubung ke database **MySQL / MariaDB (phpMyAdmin)** menggunakan skema dari `uas.revisi.sql` (nama database: `uas`).
 
