@@ -1,5 +1,7 @@
 import os
+from getpass import getpass
 from urllib.parse import quote_plus
+import bcrypt
 from dotenv import load_dotenv
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -35,7 +37,15 @@ def create_app() -> Flask:
     load_dotenv()
 
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-uas-klinik-gigi")
+    secret = os.getenv("SECRET_KEY")
+    if not secret:
+        if os.getenv("VERCEL"):
+            raise RuntimeError("SECRET_KEY wajib diisi di Environment Variables Vercel")
+        secret = "dev-secret-uas-klinik-gigi"   # hanya untuk laptop sendiri
+    app.config["SECRET_KEY"] = secret
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = bool(os.getenv("VERCEL"))
 
     database_uri, db_info = _build_mysql_uri()
     app.config["SQLALCHEMY_DATABASE_URI"] = database_uri
@@ -47,7 +57,31 @@ def create_app() -> Flask:
 
     from app import models  # noqa: F401
     from app.routes import bp
+    from app.auth import auth_bp
 
     app.register_blueprint(bp)
+    app.register_blueprint(auth_bp)
+
+    @app.cli.command("buat-admin")
+    def buat_admin() -> None:
+        """Buat akun admin pertama tanpa menyimpan password bawaan."""
+        from app.models import User
+
+        User.__table__.create(db.engine, checkfirst=True)
+        if User.query.filter_by(role="admin").first():
+            raise RuntimeError("Akun admin sudah ada.")
+
+        username = input("Username admin: ").strip()
+        password = getpass("Password (minimal 6 karakter): ")
+        confirmation = getpass("Ulangi password: ")
+        if not username or len(password) < 6:
+            raise RuntimeError("Username wajib diisi dan password minimal 6 karakter.")
+        if password != confirmation:
+            raise RuntimeError("Password tidak sama.")
+
+        password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        db.session.add(User(username=username, password_hash=password_hash, role="admin"))
+        db.session.commit()
+        print(f"Akun admin '{username}' berhasil dibuat.")
 
     return app

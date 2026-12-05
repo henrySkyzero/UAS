@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Klinik Gigi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/mantine.css') }}">
+</head>
+<body>
+  <div id="mantine-login-root" data-action="{{ url_for('auth.login') }}" data-register-url="{{ url_for('auth.daftar') }}" data-alerts="{{ get_flashed_messages(with_categories=true)|tojson|forceescape }}"></div>
+  <script type="module" src="{{ url_for('static', filename='generated/mantine.js') }}"></script>
+</body>
+</html>

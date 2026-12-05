@@ -3,6 +3,7 @@
 
 {% block content %}
 <div class="row g-4">
+  {% if can_manage_records %}
   <div class="col-lg-4">
     <div class="card border-0 shadow-sm">
       <div class="card-header bg-white fw-semibold">Input Rekam Medis</div>
@@ -98,8 +99,9 @@
       </div>
     </div>
   </div>
+  {% endif %}
 
-  <div class="col-lg-8">
+  <div class="{% if can_manage_records %}col-lg-8{% else %}col-12{% endif %}">
     <div class="card border-0 shadow-sm">
       <div class="card-header bg-white fw-semibold">Riwayat Rekam Medis ({{ daftar_rekam|length }})</div>
       <div class="card-body">

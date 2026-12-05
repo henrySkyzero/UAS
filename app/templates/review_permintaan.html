@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Review Permintaan - Klinik Gigi{% endblock %}
+{% block header %}<h3 class="fw-bold mb-0">Review Permintaan Jadwal</h3>{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="list-group list-group-flush">
+    {% for item in permintaan %}
+    <article class="list-group-item p-4">
+      <div class="d-flex justify-content-between gap-3 mb-3">
+        <div><h2 class="h5 mb-1">{{ item.topik }}</h2><div class="text-secondary">{{ item.user.username }} · {{ item.created_at.strftime('%d-%m-%Y %H:%M') }}</div></div>
+        <span class="badge text-bg-{% if item.status == 'disetujui' %}success{% elif item.status == 'ditolak' %}danger{% else %}warning{% endif %} align-self-start">{{ item.status }}</span>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4"><strong>Jadwal</strong><div>{{ item.tanggal_diminta }} · {{ item.jam_diminta.strftime('%H:%M') if item.jam_diminta else '-' }}</div></div>
+        <div class="col-md-4"><strong>Dokter</strong><div>{{ item.dokter.nama_lengkap if item.dokter else '-' }}</div></div>
+        <div class="col-md-4"><strong>Layanan</strong><div>{{ item.layanan.nama_layanan if item.layanan else '-' }}</div></div>
+      </div>
+      <p class="mb-3">{{ item.keluhan }}</p>
+      {% if item.status == 'menunggu' %}
+      <form method="post" action="{{ url_for('main.update_permintaan', id_konsultasi=item.id_konsultasi) }}" class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label" for="status-{{ item.id_konsultasi }}">Keputusan</label><select class="form-select" id="status-{{ item.id_konsultasi }}" name="status"><option value="disetujui">Setujui</option><option value="ditolak">Tolak</option></select></div>
+        <div class="col-md-7"><label class="form-label" for="balasan-{{ item.id_konsultasi }}">Balasan / alasan</label><input class="form-control" id="balasan-{{ item.id_konsultasi }}" name="balasan" placeholder="Contoh: silakan datang 15 menit lebih awal"></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Kirim</button></div>
+      </form>
+      {% elif item.balasan %}<div class="p-3 bg-light rounded"><strong>Balasan</strong><div>{{ item.balasan }}</div><div class="small text-secondary mt-1">{{ item.pembalas.username if item.pembalas else '' }}{% if item.dibalas_pada %} · {{ item.dibalas_pada.strftime('%d-%m-%Y %H:%M') }}{% endif %}</div></div>{% endif %}
+    </article>
+    {% else %}<div class="p-4 text-secondary">Belum ada permintaan jadwal yang perlu ditinjau.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

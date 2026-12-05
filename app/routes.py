@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
@@ -9,15 +9,43 @@ from app.models import (
     DokterGigi,
     JadwalPraktik,
     JanjiTemu,
+    Konsultasi,
     LayananMedis,
     Pasien,
     Pembayaran,
     Perawat,
     RekamMedis,
     ResepObat,
+    User,
 )
 
 bp = Blueprint("main", __name__)
+
+
+@bp.before_request
+def require_login():
+    if "id_user" not in session:
+        return redirect(url_for("auth.login", next=request.full_path.removesuffix("?")))
+    role = session.get("role")
+    endpoint = request.endpoint
+    role_home = {
+        "pasien": "main.permintaan_jadwal",
+        "dokter": "main.review_permintaan",
+        "perawat": "main.list_rekam_medis",
+    }
+    allowed = {
+        "pasien": {"main.permintaan_jadwal", "main.buat_permintaan"},
+        "dokter": {"main.review_permintaan", "main.update_permintaan"},
+        "perawat": {"main.list_rekam_medis"},
+    }
+    if role == "admin":
+        return None
+    home_endpoint = role_home.get(role)
+    if not home_endpoint:
+        session.clear()
+        return redirect(url_for("auth.login"))
+    if endpoint not in allowed[role]:
+        return redirect(url_for(home_endpoint))
 
 
 @bp.app_context_processor
@@ -48,6 +76,14 @@ def _redirect_back(endpoint: str):
 
 @bp.route("/")
 def dashboard():
+    if session.get("role") != "admin":
+        role_home = {
+            "pasien": "main.permintaan_jadwal",
+            "dokter": "main.review_permintaan",
+            "perawat": "main.list_rekam_medis",
+        }
+        endpoint = role_home.get(session.get("role"))
+        return redirect(url_for(endpoint or "auth.login"))
     db_error = None
     stats = {
         "pasien": 0,
@@ -81,6 +117,83 @@ def dashboard():
         janji_terbaru=janji_terbaru,
         db_error=db_error,
     )
+
+
+@bp.route("/permintaan-jadwal", methods=["GET"])
+def permintaan_jadwal():
+    permintaan = Konsultasi.query.filter_by(id_user=session["id_user"]).order_by(
+        Konsultasi.created_at.desc()
+    ).all()
+    return render_template(
+        "permintaan_jadwal.html",
+        permintaan=permintaan,
+        today=date.today().isoformat(),
+        doctor_options=[
+            {"value": str(item.id_dokter), "label": f"{item.nama_lengkap} · {item.spesialisasi}"}
+            for item in DokterGigi.query.filter_by(status_aktif="aktif").order_by(DokterGigi.nama_lengkap).all()
+        ],
+        service_options=[
+            {"value": str(item.id_layanan), "label": item.nama_layanan}
+            for item in LayananMedis.query.filter_by(status_aktif="aktif").order_by(LayananMedis.nama_layanan).all()
+        ],
+    )
+
+
+@bp.route("/permintaan-jadwal", methods=["POST"])
+def buat_permintaan():
+    tanggal = date.fromisoformat(request.form["tanggal_diminta"])
+    if tanggal < date.today():
+        flash("Tanggal permintaan tidak boleh di masa lalu.", "danger")
+        return _redirect_back("main.permintaan_jadwal")
+
+    permintaan = Konsultasi(
+        id_user=session["id_user"],
+        id_dokter=int(request.form["id_dokter"]),
+        id_layanan=int(request.form["id_layanan"]),
+        tanggal_diminta=tanggal,
+        jam_diminta=datetime.strptime(request.form["jam_diminta"], "%H:%M").time(),
+        topik=request.form["topik"].strip(),
+        keluhan=request.form["keluhan"].strip(),
+        status="menunggu",
+    )
+    db.session.add(permintaan)
+    if _commit_with_feedback("Permintaan jadwal terkirim. Tunggu konfirmasi dokter atau admin."):
+        return _redirect_back("main.permintaan_jadwal")
+    return _redirect_back("main.permintaan_jadwal")
+
+
+@bp.route("/review-permintaan")
+def review_permintaan():
+    query = Konsultasi.query.order_by(Konsultasi.created_at.desc())
+    if session.get("role") == "dokter":
+        user = db.session.get(User, session["id_user"])
+        if not user or not user.id_dokter:
+            abort(403)
+        query = query.filter_by(id_dokter=user.id_dokter)
+    return render_template("review_permintaan.html", permintaan=query.all())
+
+
+@bp.route("/review-permintaan/<int:id_konsultasi>", methods=["POST"])
+def update_permintaan(id_konsultasi: int):
+    permintaan = db.get_or_404(Konsultasi, id_konsultasi)
+    if session.get("role") == "dokter":
+        user = db.session.get(User, session["id_user"])
+        if not user or permintaan.id_dokter != user.id_dokter:
+            abort(403)
+
+    status_baru = request.form.get("status", "")
+    balasan = request.form.get("balasan", "").strip()
+    if status_baru not in {"disetujui", "ditolak"}:
+        flash("Status permintaan tidak valid.", "danger")
+    elif status_baru == "ditolak" and not balasan:
+        flash("Tambahkan alasan saat menolak permintaan.", "danger")
+    else:
+        permintaan.status = status_baru
+        permintaan.balasan = balasan or "Jadwal disetujui. Silakan hubungi klinik untuk konfirmasi lanjutan."
+        permintaan.dibalas_oleh = session["id_user"]
+        permintaan.dibalas_pada = datetime.now()
+        _commit_with_feedback("Status permintaan berhasil diperbarui.")
+    return _redirect_back("main.review_permintaan")
 
 
 @bp.route("/test-db")
@@ -217,6 +330,7 @@ def list_rekam_medis():
         daftar_rekam=daftar_rekam,
         janji_list=JanjiTemu.query.order_by(JanjiTemu.id_janji.desc()).all(),
         perawat_list=Perawat.query.filter_by(status_aktif="aktif").all(),
+        can_manage_records=session.get("role") == "admin",
     )
 
 

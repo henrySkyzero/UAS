@@ -5,7 +5,7 @@
 {% if db_error %}
 <div class="alert alert-danger shadow-sm">
   <h6 class="fw-bold mb-1">Gagal Terhubung ke Database phpMyAdmin ({{ db_info.name }})</h6>
-  <p class="small mb-2">Pastikan service MySQL/MariaDB sudah aktif, file <code>uas.revisi.sql</code> sudah di-import ke database <code>{{ db_info.name }}</code> di phpMyAdmin, dan isi file <code>.env</code> sudah benar.</p>
+  <p class="small mb-2">Pastikan service MySQL/MariaDB sudah aktif, file <code>uas.sql</code> sudah di-import ke database <code>{{ db_info.name }}</code> di phpMyAdmin, dan isi file <code>.env</code> sudah benar.</p>
   <code class="small d-block">{{ db_error }}</code>
 </div>
 {% endif %}

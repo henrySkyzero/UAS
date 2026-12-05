@@ -7,6 +7,8 @@
 -- Server version: 12.3.4-MariaDB-ubu2404
 -- PHP Version: 8.3.37
 
+USE `uas`;
+
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
@@ -296,6 +298,47 @@ INSERT INTO `resep_obat` (`id_resep`, `id_rekam`, `nama_obat`, `dosis`, `frekuen
 (5, 3, 'Asam Mefenamat', '500mg', '3x sehari', 10, 'tablet', 'Diminum setelah makan saat nyeri', NULL, '2026-11-30 16:22:14', '2026-11-30 16:22:14'),
 (6, 3, 'Metronidazole', '500mg', '3x sehari', 15, 'tablet', 'Diminum setelah makan, habiskan', 'Kombinasi antibiotik', '2026-11-30 16:22:14', '2026-11-30 16:22:14');
 
+CREATE TABLE `users` (
+  `id_user` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `role` varchar(10) NOT NULL,
+  `id_dokter` int(11) DEFAULT NULL,
+  `id_perawat` int(11) DEFAULT NULL,
+  `id_pasien` int(11) DEFAULT NULL,
+  `status_aktif` varchar(10) NOT NULL DEFAULT 'aktif',
+  `last_login` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id_user`),
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `id_dokter` (`id_dokter`),
+  UNIQUE KEY `id_perawat` (`id_perawat`),
+  UNIQUE KEY `id_pasien` (`id_pasien`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+CREATE TABLE `konsultasi` (
+  `id_konsultasi` int(11) NOT NULL AUTO_INCREMENT,
+  `id_user` int(11) NOT NULL,
+  `id_dokter` int(11) DEFAULT NULL,
+  `id_layanan` int(11) DEFAULT NULL,
+  `tanggal_diminta` date DEFAULT NULL,
+  `jam_diminta` time DEFAULT NULL,
+  `topik` varchar(150) NOT NULL,
+  `keluhan` text NOT NULL,
+  `status` varchar(15) NOT NULL DEFAULT 'menunggu',
+  `balasan` text DEFAULT NULL,
+  `dibalas_oleh` int(11) DEFAULT NULL,
+  `dibalas_pada` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id_konsultasi`),
+  KEY `idx_konsultasi_user` (`id_user`),
+  KEY `idx_konsultasi_dokter` (`id_dokter`),
+  KEY `idx_konsultasi_layanan` (`id_layanan`),
+  KEY `idx_konsultasi_pembalas` (`dibalas_oleh`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
 --
 -- Indexes for dumped tables
 --
@@ -478,7 +521,110 @@ ALTER TABLE `rekam_medis`
 --
 ALTER TABLE `resep_obat`
   ADD CONSTRAINT `fk_resep_rekam` FOREIGN KEY (`id_rekam`) REFERENCES `rekam_medis` (`id_rekam`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `users`
+--
+ALTER TABLE `users`
+  ADD CONSTRAINT `fk_users_dokter` FOREIGN KEY (`id_dokter`) REFERENCES `dokter_gigi` (`id_dokter`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_users_perawat` FOREIGN KEY (`id_perawat`) REFERENCES `perawat` (`id_perawat`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_users_pasien` FOREIGN KEY (`id_pasien`) REFERENCES `pasien` (`id_pasien`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+--
+-- Constraints for table `konsultasi`
+--
+ALTER TABLE `konsultasi`
+  ADD CONSTRAINT `fk_konsultasi_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_konsultasi_dokter` FOREIGN KEY (`id_dokter`) REFERENCES `dokter_gigi` (`id_dokter`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_konsultasi_layanan` FOREIGN KEY (`id_layanan`) REFERENCES `layanan_medis` (`id_layanan`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_konsultasi_pembalas` FOREIGN KEY (`dibalas_oleh`) REFERENCES `users` (`id_user`) ON DELETE SET NULL ON UPDATE CASCADE;
 COMMIT;
+
+-- Pemutakhiran aman untuk database uas yang sudah digunakan.
+-- Untuk database lama, jalankan blok ini saja melalui tab SQL phpMyAdmin.
+-- Import seluruh dump di atas hanya ke database baru/kosong.
+USE `uas`;
+
+CREATE TABLE IF NOT EXISTS `users` (
+  `id_user` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `role` varchar(10) NOT NULL,
+  `id_dokter` int(11) DEFAULT NULL,
+  `id_perawat` int(11) DEFAULT NULL,
+  `id_pasien` int(11) DEFAULT NULL,
+  `status_aktif` varchar(10) NOT NULL DEFAULT 'aktif',
+  `last_login` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id_user`),
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `id_dokter` (`id_dokter`),
+  UNIQUE KEY `id_perawat` (`id_perawat`),
+  UNIQUE KEY `id_pasien` (`id_pasien`),
+  CONSTRAINT `fk_users_dokter` FOREIGN KEY (`id_dokter`) REFERENCES `dokter_gigi` (`id_dokter`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_users_perawat` FOREIGN KEY (`id_perawat`) REFERENCES `perawat` (`id_perawat`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_users_pasien` FOREIGN KEY (`id_pasien`) REFERENCES `pasien` (`id_pasien`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `konsultasi` (
+  `id_konsultasi` int(11) NOT NULL AUTO_INCREMENT,
+  `id_user` int(11) NOT NULL,
+  `id_dokter` int(11) DEFAULT NULL,
+  `id_layanan` int(11) DEFAULT NULL,
+  `tanggal_diminta` date DEFAULT NULL,
+  `jam_diminta` time DEFAULT NULL,
+  `topik` varchar(150) NOT NULL,
+  `keluhan` text NOT NULL,
+  `status` varchar(15) NOT NULL DEFAULT 'menunggu',
+  `balasan` text DEFAULT NULL,
+  `dibalas_oleh` int(11) DEFAULT NULL,
+  `dibalas_pada` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id_konsultasi`),
+  KEY `idx_konsultasi_user` (`id_user`),
+  KEY `idx_konsultasi_dokter` (`id_dokter`),
+  KEY `idx_konsultasi_layanan` (`id_layanan`),
+  KEY `idx_konsultasi_pembalas` (`dibalas_oleh`),
+  CONSTRAINT `fk_konsultasi_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_konsultasi_dokter` FOREIGN KEY (`id_dokter`) REFERENCES `dokter_gigi` (`id_dokter`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_konsultasi_layanan` FOREIGN KEY (`id_layanan`) REFERENCES `layanan_medis` (`id_layanan`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_konsultasi_pembalas` FOREIGN KEY (`dibalas_oleh`) REFERENCES `users` (`id_user`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `konsultasi`
+  ADD COLUMN IF NOT EXISTS `id_layanan` int(11) DEFAULT NULL AFTER `id_dokter`,
+  ADD COLUMN IF NOT EXISTS `tanggal_diminta` date DEFAULT NULL AFTER `id_layanan`,
+  ADD COLUMN IF NOT EXISTS `jam_diminta` time DEFAULT NULL AFTER `tanggal_diminta`,
+  MODIFY COLUMN `status` varchar(15) NOT NULL DEFAULT 'menunggu';
+
+-- Akun demo lokal untuk pengujian login.
+-- Password semua akun: KlinikDemo123! (disimpan sebagai hash bcrypt).
+INSERT INTO `users` (`username`, `password_hash`, `role`)
+SELECT 'admin.demo', '$2b$12$qmvDWu73HoCP4X6YYXG4fOCSlSmaojyXbH84PD4XKJSYcIy.trRIW', 'admin'
+WHERE NOT EXISTS (SELECT 1 FROM `users` WHERE `username` = 'admin.demo');
+
+INSERT INTO `users` (`username`, `password_hash`, `role`, `id_dokter`)
+SELECT 'dokter.andi', '$2b$12$qmvDWu73HoCP4X6YYXG4fOCSlSmaojyXbH84PD4XKJSYcIy.trRIW', 'dokter', d.`id_dokter`
+FROM `dokter_gigi` AS d
+WHERE d.`nip` = 'DRG-2020-001'
+  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `username` = 'dokter.andi')
+  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `id_dokter` = d.`id_dokter`);
+
+INSERT INTO `users` (`username`, `password_hash`, `role`, `id_perawat`)
+SELECT 'perawat.rina', '$2b$12$qmvDWu73HoCP4X6YYXG4fOCSlSmaojyXbH84PD4XKJSYcIy.trRIW', 'perawat', p.`id_perawat`
+FROM `perawat` AS p
+WHERE p.`nip` = 'PRW-2021-001'
+  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `username` = 'perawat.rina')
+  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `id_perawat` = p.`id_perawat`);
+
+INSERT INTO `users` (`username`, `password_hash`, `role`, `id_pasien`)
+SELECT 'pasien.ahmad', '$2b$12$qmvDWu73HoCP4X6YYXG4fOCSlSmaojyXbH84PD4XKJSYcIy.trRIW', 'pasien', p.`id_pasien`
+FROM `pasien` AS p
+WHERE p.`nik` = '3201010101900001'
+  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `username` = 'pasien.ahmad')
+  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `id_pasien` = p.`id_pasien`);
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;

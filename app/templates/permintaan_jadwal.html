@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Jadwal & Konsultasi - Klinik Gigi{% endblock %}
+{% block header %}<h3 class="fw-bold mb-0">Jadwal & Konsultasi</h3>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <section class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Ajukan jadwal</div>
+      <div class="card-body">
+        <div id="mantine-appointment-root"
+             data-action="{{ url_for('main.buat_permintaan') }}"
+             data-today="{{ today }}"
+             data-doctors="{{ doctor_options|tojson|forceescape }}"
+             data-services="{{ service_options|tojson|forceescape }}"
+             data-alerts="{{ get_flashed_messages(with_categories=true)|tojson|forceescape }}"></div>
+      </div>
+    </div>
+  </section>
+  <section class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Riwayat permintaan</div>
+      <div class="list-group list-group-flush">
+        {% for item in permintaan %}
+        <article class="list-group-item p-3">
+          <div class="d-flex justify-content-between gap-3">
+            <div><h2 class="h6 mb-1">{{ item.topik }}</h2><div class="small text-secondary">{{ item.tanggal_diminta or 'Tanggal belum ditentukan' }}{% if item.jam_diminta %} · {{ item.jam_diminta.strftime('%H:%M') }}{% endif %}</div></div>
+            <span class="badge text-bg-{% if item.status == 'disetujui' %}success{% elif item.status == 'ditolak' %}danger{% else %}warning{% endif %} align-self-start">{{ item.status }}</span>
+          </div>
+          <p class="my-2">{{ item.keluhan }}</p>
+          <div class="small text-secondary">{{ item.dokter.nama_lengkap if item.dokter else 'Dokter belum tersedia' }}{% if item.layanan %} · {{ item.layanan.nama_layanan }}{% endif %}</div>
+          {% if item.balasan %}<div class="mt-3 p-3 bg-light rounded"><strong>Balasan klinik</strong><div>{{ item.balasan }}</div></div>{% endif %}
+        </article>
+        {% else %}<div class="p-4 text-secondary">Belum ada permintaan. Silakan kirim jadwal yang Anda inginkan.</div>{% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

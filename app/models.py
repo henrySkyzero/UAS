@@ -220,3 +220,80 @@ class Pembayaran(TimestampMixin, db.Model):
 
     janji = db.relationship("JanjiTemu", back_populates="pembayaran_list")
     pasien = db.relationship("Pasien", back_populates="pembayaran_list")
+
+
+
+class User(TimestampMixin, db.Model):
+    """Akun login. role: admin / dokter / perawat / pasien."""
+
+    __tablename__ = "users"
+
+    id_user = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(10), nullable=False)
+    id_dokter = db.Column(
+        db.Integer,
+        db.ForeignKey("dokter_gigi.id_dokter", onupdate="CASCADE", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+    id_perawat = db.Column(
+        db.Integer,
+        db.ForeignKey("perawat.id_perawat", onupdate="CASCADE", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+    id_pasien = db.Column(
+        db.Integer,
+        db.ForeignKey("pasien.id_pasien", onupdate="CASCADE", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
+    status_aktif = db.Column(db.String(10), nullable=False, default="aktif")
+    last_login = db.Column(db.DateTime, nullable=True)
+
+    dokter = db.relationship("DokterGigi")
+    perawat = db.relationship("Perawat")
+    pasien = db.relationship("Pasien")
+
+
+class Konsultasi(TimestampMixin, db.Model):
+    """Permintaan jadwal pasien yang dapat ditinjau dokter atau admin."""
+
+    __tablename__ = "konsultasi"
+
+    id_konsultasi = db.Column(db.Integer, primary_key=True)
+    id_user = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id_user", onupdate="CASCADE", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    id_dokter = db.Column(
+        db.Integer,
+        db.ForeignKey("dokter_gigi.id_dokter", onupdate="CASCADE", ondelete="SET NULL"),
+        nullable=True,
+    )
+    id_layanan = db.Column(
+        db.Integer,
+        db.ForeignKey("layanan_medis.id_layanan", onupdate="CASCADE", ondelete="SET NULL"),
+        nullable=True,
+    )
+    tanggal_diminta = db.Column(db.Date, nullable=True)
+    jam_diminta = db.Column(db.Time, nullable=True)
+    topik = db.Column(db.String(150), nullable=False)
+    keluhan = db.Column(db.Text, nullable=False)
+    status = db.Column(db.String(15), nullable=False, default="menunggu")
+    balasan = db.Column(db.Text, nullable=True)
+    dibalas_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id_user", onupdate="CASCADE", ondelete="SET NULL"),
+        nullable=True,
+    )
+    dibalas_pada = db.Column(db.DateTime, nullable=True)
+
+    # Konsultasi punya 2 FK ke users, jadi foreign_keys harus ditulis jelas
+    user = db.relationship("User", foreign_keys=[id_user])
+    pembalas = db.relationship("User", foreign_keys=[dibalas_oleh])
+    dokter = db.relationship("DokterGigi")
+    layanan = db.relationship("LayananMedis")
